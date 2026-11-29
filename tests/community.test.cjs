@@ -202,19 +202,12 @@ test('older Community conversations use the shared model/key selection flow', as
     assert.equal(app.opens[0].prompt, 'An older discussion');
 });
 
-test('closing, switching modes, and unavailable conversations clear the analysis selection', async () => {
+test('closing and unavailable conversations clear the analysis selection', async () => {
     const app = await communityBrowser();
     await app.select('garden');
     await app.close();
     await app.analyze();
     assert.equal(app.opens.length, 0);
-    assert.equal(app.get('analyze-community').hidden, true);
-    await app.get('community-demo-btn').emit('click');
-    await app.select('demo-mars');
-    assert.equal(app.get('analyze-community').hidden, false);
-    await app.analyze();
-    assert.equal(app.opens[0].messages.length, 3);
-    await app.get('community-real-btn').emit('click');
     assert.equal(app.get('analyze-community').hidden, true);
     await app.select('garden');
     await app.select('private');

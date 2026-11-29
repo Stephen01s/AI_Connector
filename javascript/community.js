@@ -23,8 +23,6 @@ const detailAuthor = document.querySelector('#community-detail-author');
 const detailDate = document.querySelector('#community-detail-date');
 const communityMessages = document.querySelector('#community-messages');
 const backButton = document.querySelector('#community-back');
-const realButton = document.querySelector('#community-real-btn');
-const demoButton = document.querySelector('#community-demo-btn');
 const commentsSection = document.querySelector('#community-comments');
 const commentList = document.querySelector('#community-comment-list');
 const commentForm = document.querySelector('#community-comment-form');
@@ -33,7 +31,6 @@ const commentStatus = document.querySelector('#community-comment-status');
 const analysisButton = document.querySelector('#analyze-community');
 const analysisButtonLabel = analysisButton.querySelector('.analysis-trigger-label');
 
-let currentMode = 'real';
 let requestVersion = 0;
 let activeCommentPostId = null;
 
@@ -75,7 +72,7 @@ function selectCommunityAnalysis(chat, messages) {
     }));
 
     const cached = communityAnalysisCache.get(
-        currentMode + ':' + chat.id
+        chat.id
     );
 
     if (
@@ -106,7 +103,7 @@ analysisButton.addEventListener('click', async () => {
     }
 
     const chat = selectedCommunityChat;
-    const cacheKey = currentMode + ':' + chat.id;
+    const cacheKey = chat.id;
 
     await window.conversationAnalysis.open({
         prompt: chat.prompt || chat.title || 'Original prompt unavailable.',
@@ -132,128 +129,10 @@ analysisButton.addEventListener('click', async () => {
     });
 });
 
-const demoChats = [
-    {
-        id: 'demo-mars',
-        title: 'Could Humans Live on Mars?',
-        username: 'SkyExplorer',
-        createdAt: new Date('2026-10-26T14:30:00'),
-
-        messages: [
-            {
-                agentId: 'Model A',
-                role: 'Researcher',
-                content: 'Humans could potentially live on Mars, but they would need reliable shelter, oxygen, water, and food.',
-                timestamp: new Date('2026-10-26T14:30:00')
-            },
-            {
-                agentId: 'Model B',
-                role: 'Critic',
-                content: 'Radiation exposure and the extremely thin atmosphere would make long-term survival difficult.',
-                timestamp: new Date('2026-10-26T14:31:00')
-            },
-            {
-                agentId: 'Model A',
-                role: 'Researcher',
-                content: 'Underground habitats and improved life-support technology could help solve some of these problems.',
-                timestamp: new Date('2026-10-26T14:32:00')
-            }
-        ]
-    },
-
-    {
-        id: 'demo-ocean',
-        title: 'How Can We Protect Ocean Wildlife?',
-        username: 'BlueCurrent',
-        createdAt: new Date('2026-10-24T10:00:00'),
-
-        messages: [
-            {
-                agentId: 'Model A',
-                role: 'Planner',
-                content: 'Reducing plastic pollution and protecting marine habitats are important steps toward conserving ocean wildlife.',
-                timestamp: new Date('2026-10-24T10:00:00')
-            },
-            {
-                agentId: 'Model B',
-                role: 'Researcher',
-                content: 'Marine protected areas can help ecosystems recover by limiting harmful human activities.',
-                timestamp: new Date('2026-10-24T10:01:00')
-            },
-            {
-                agentId: 'Model A',
-                role: 'Planner',
-                content: 'Community cleanups, sustainable fishing, and public education can also make a difference.',
-                timestamp: new Date('2026-10-24T10:02:00')
-            }
-        ]
-    },
-
-    {
-        id: 'demo-programming',
-        title: 'Best Ways to Learn Programming',
-        username: 'CodeBuilder',
-        createdAt: new Date('2026-10-22T16:15:00'),
-
-        messages: [
-            {
-                agentId: 'Model A',
-                role: 'Researcher',
-                content: 'One of the best ways to learn programming is to build small projects while studying the fundamentals.',
-                timestamp: new Date('2026-10-22T16:15:00')
-            },
-            {
-                agentId: 'Model B',
-                role: 'Critic',
-                content: 'Tutorials are useful, but relying on them too much can prevent independent problem-solving.',
-                timestamp: new Date('2026-10-22T16:16:00')
-            },
-            {
-                agentId: 'Model A',
-                role: 'Researcher',
-                content: 'A combination of practice, debugging, documentation, and personal projects provides a strong learning experience.',
-                timestamp: new Date('2026-10-22T16:17:00')
-            }
-        ]
-    }
-];
-
 document.querySelectorAll('[data-page]').forEach(button => {
     button.addEventListener('click', () => {
         window.location.href = button.dataset.page;
     });
-});
-
-function updateModeButtons() {
-    const isReal = currentMode === 'real';
-
-    realButton.classList.toggle('active', isReal);
-    demoButton.classList.toggle('active', !isReal);
-
-    realButton.setAttribute('aria-pressed', String(isReal));
-    demoButton.setAttribute('aria-pressed', String(!isReal));
-}
-
-function setCommunityMode(mode) {
-    if (currentMode === mode) {
-        return;
-    }
-
-    currentMode = mode;
-
-    updateModeButtons();
-
-    closeCommunityPopup();
-
-    return loadCommunity();
-}
-
-realButton.addEventListener('click', () => {
-    return setCommunityMode('real');
-});
-
-demoButton.addEventListener('click', () => {
-    return setCommunityMode('demo');
 });
 
 function closeCommunityPopup() {
@@ -283,7 +162,7 @@ commentForm.addEventListener('submit', async event => {
         return;
     }
 
-    if (!postId || currentMode !== 'real') return;
+    if (!postId) return;
 
     const commentRef = doc(collection(db, 'comments'));
 
@@ -377,16 +256,6 @@ async function loadCommunity() {
 
     communityList.replaceChildren();
 
-    if (currentMode === 'demo') {
-        loadDemoCommunity();
-
-        if (chatId) {
-            await showPublicChat(chatId);
-        }
-
-        return;
-    }
-
     const loading = document.createElement('p');
 
     loading.textContent = 'Loading conversations...';
@@ -451,21 +320,6 @@ async function loadCommunity() {
     }
 }
 
-function loadDemoCommunity() {
-    communityList.replaceChildren();
-
-    const notice = document.createElement('p');
-
-    notice.className = 'community-demo-notice';
-
-    notice.textContent =
-        'Preview Mode: Showing sample conversations for testing.';
-
-    communityList.append(notice);
-
-    demoChats.forEach(createCommunityCard);
-}
-
 function createCommunityCard(chat) {
     const card = document.createElement('article');
 
@@ -495,7 +349,7 @@ function createCommunityCard(chat) {
     ) {
         preview.textContent = formatPreview(firstMessage);
 
-    } else if (currentMode === 'real') {
+    } else {
         preview.textContent = 'Loading preview...';
 
         loadMessagePreview(
@@ -504,9 +358,6 @@ function createCommunityCard(chat) {
             requestVersion
         );
 
-    } else {
-        preview.textContent =
-            'No conversation preview available.';
     }
 
     const footer = document.createElement('div');
@@ -575,7 +426,6 @@ async function loadMessagePreview(
 
         if (
             version !== requestVersion ||
-            currentMode !== 'real' ||
             !previewElement.isConnected
         ) {
             return;
@@ -599,7 +449,6 @@ async function loadMessagePreview(
 
         if (
             version === requestVersion &&
-            currentMode === 'real' &&
             previewElement.isConnected
         ) {
             previewElement.textContent = 'Preview unavailable.';
@@ -612,12 +461,10 @@ async function showPublicChat(chatId) {
 
     const detailVersion = detailRequestVersion;
     const version = requestVersion;
-    const mode = currentMode;
 
     const isCurrent = () =>
         version === requestVersion &&
         detailVersion === detailRequestVersion &&
-        mode === currentMode &&
         !communityDetail.hidden;
 
     communityList.hidden = false;
@@ -639,24 +486,6 @@ async function showPublicChat(chatId) {
     commentList.replaceChildren();
 
     commentStatus.textContent = '';
-
-    if (mode === 'demo') {
-        const demoChat = demoChats.find(
-            chat => chat.id === chatId
-        );
-
-        if (demoChat) {
-            displayDemoChat(demoChat);
-        } else {
-            detailTitle.textContent = 'Conversation unavailable';
-
-            showDetailMessage(
-                'This sample conversation was not found.'
-            );
-        }
-
-        return;
-    }
 
     try {
         const chatRef = doc(db, 'chats', chatId);
@@ -747,32 +576,6 @@ async function showPublicChat(chatId) {
                 : 'Could not load this conversation.'
         );
     }
-}
-
-function displayDemoChat(chat) {
-    detailTitle.textContent =
-        chat.prompt ||
-        chat.title ||
-        'Initial prompt unavailable.';
-
-    detailAuthor.textContent =
-        `Shared by ${chat.username}`;
-
-    detailDate.textContent = formatTimestamp(
-        chat.createdAt || chat.updatedAt
-    );
-
-    activeCommentPostId = null;
-
-    commentsSection.hidden = true;
-
-    communityMessages.replaceChildren();
-
-    chat.messages.forEach(message => {
-        createMessageRow(message);
-    });
-
-    selectCommunityAnalysis(chat, chat.messages);
 }
 
 function updateCommentForm() {
@@ -911,7 +714,7 @@ function createMessageRow(data) {
 function showMessage(message) {
     const paragraph = document.createElement('p');
 
-    paragraph.className = 'community-demo-notice';
+    paragraph.className = 'community-notice';
 
     paragraph.textContent = message;
 
@@ -969,6 +772,5 @@ window.addEventListener('popstate', () => {
     loadCommunity();
 });
 
-updateModeButtons();
 
 loadCommunity();

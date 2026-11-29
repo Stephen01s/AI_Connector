@@ -1638,8 +1638,8 @@ footer span {
   width: 100%;
 }
 
-/* Keep demo message above the cards */
-.community-demo-notice {
+/* Keep status messages above the cards */
+.community-notice {
   grid-column: 1 / -1;
   margin: 0;
 }
@@ -1838,36 +1838,6 @@ footer span {
   font-size: 13px;
 }
 
-/* Community / Preview toggle */
-.community-mode-switch {
-  display: inline-flex;
-  gap: 4px;
-  margin: 16px 0 20px;
-  padding: 4px;
-  border: 1px solid #dce2eb;
-  border-radius: 9px;
-  background: #e9edf3;
-}
-
-.community-mode-btn {
-  padding: 8px 20px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: #536687;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.community-mode-btn.active {
-  background: #536687;
-  color: #ffffff;
-}
-
-.community-mode-btn:hover:not(.active) {
-  background: #d5deec;
-}
-
 /* Center navigation */
 body .topbar {
   position: relative;
@@ -1901,11 +1871,6 @@ body .nav-links {
   padding-bottom: 20px;
   margin-bottom: 24px;
   border-bottom: 1px solid #dfe2e6;
-}
-
-.community-header .community-mode-switch {
-  margin: 0;
-  flex-shrink: 0;
 }
 
 /* Community mobile layout */
@@ -2062,24 +2027,6 @@ body .nav-links {
 .dark-mode #clear-api-keys:hover {
     background: #353d4b;
     border-color: #596579;
-}
-
-.dark-mode .community-mode-switch {
-  background: #292f3a;
-  border-color: #414958;
-}
-
-.dark-mode .community-mode-btn {
-  color: #c7cdd8;
-}
-
-.dark-mode .community-mode-btn.active {
-  background: #536687;
-  color: #ffffff;
-}
-
-.dark-mode .community-mode-btn:hover:not(.active) {
-  background: #353d4b;
 }
 
 .dark-mode .community-header {
