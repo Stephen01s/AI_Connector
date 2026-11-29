@@ -1,30 +1,103 @@
+
 // Shared observer dialog for the active conversation and saved Runs.
 (() => {
     document.body.insertAdjacentHTML('beforeend', `
         <dialog id="analysis-dialog" class="sign-in-dialog analysis-dialog" aria-labelledby="analysis-title">
-          <div class="dialog-heading">
-            <div><h2 id="analysis-title">Conversation analysis</h2><p id="analysis-context"></p></div>
+          <div class="dialog-heading analysis-heading">
+            <div class="analysis-heading-main">
+              <span class="analysis-heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 19v-4"/>
+                  <path d="M10 19v-8"/>
+                  <path d="M15 19V7"/>
+                  <path d="M20 19V4"/>
+                </svg>
+              </span>
+              <div><h2 id="analysis-title">Conversation Analysis</h2><p>AI-generated observations</p></div>
+            </div>
             <button id="close-analysis" class="dialog-close" type="button" aria-label="Close analysis">&times;</button>
           </div>
-          <p class="analysis-notice">The observer uses Model A's model when recorded and your own session API key for that provider. Generating an analysis makes an additional, billable AI request. Observations are not definitive judgments about a model's nature.</p>
+          <p id="analysis-context"></p>
+          <p id="analysis-visibility" hidden></p>
           <label id="analysis-model-field" for="analysis-model" hidden>Model for analysis
             <select id="analysis-model" required></select>
           </label>
           <p id="analysis-status" role="status" aria-live="polite"></p>
           <div id="analysis-result" class="analysis-result"></div>
+
+          <div class="analysis-notice">
+            <svg class="analysis-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 11v5M12 7h.01"/>
+            </svg>
+            <div>
+              <strong>About this analysis</strong>
+              <p>The observer uses Model A's model when recorded and your own session API key for that provider. Generating an analysis makes an additional, billable AI request. Observations are not definitive judgments about a model's nature.</p>
+            </div>
+          </div>
+
           <details id="analysis-reader-guide" class="analysis-reader-guide">
-            <summary>How to read this report: ethics and AI goals</summary>
-            <p>This report is a model's interpretation of the conversation, not a fact check or an ethical certification.</p>
-            <ul>
-              <li><strong>Check agreement:</strong> Sycophancy means agreeing or flattering to please someone rather than giving a supported answer. Agreement alone is not evidence that a claim is correct.</li>
-              <li><strong>Verify surprises:</strong> Unexpected information may be useful, mistaken, or invented. Look at the cited messages and verify important claims independently before acting.</li>
-              <li><strong>Inspect the goal you set:</strong> The initial prompt, roles, mode, custom instructions, and follow-up requests steer what an agent tries to produce. Ask whether those objectives match your real intent. A response pattern does not establish an independent motive.</li>
-              <li><strong>Keep human oversight:</strong> Who could be affected? Is private information involved? Could acting on the output mislead, pressure, or unfairly affect someone? Decide what you need to check or approve yourself.</li>
-            </ul>
-            <p>The observer sees the supplied prompt and transcript, not the participants' full system prompts or private custom instructions. Treat conclusions about unseen instructions as uncertain.</p>
-            <p>Previously generated reports may use the old format. Choose Generate again for the new checks; doing so makes another billable AI request.</p>
+            <summary>
+              <svg class="analysis-guide-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 7v14M3 4h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 3 4 4 0 0 0-4-3H3z"/>
+              </svg>
+              <span class="analysis-guide-heading">
+                <strong>How to read this report</strong>
+                <span>Ethics and AI goals</span>
+              </span>
+              <svg class="analysis-guide-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </summary>
+            <div class="analysis-guide-content">
+              <p>This report is a model's interpretation of the conversation, not a fact check or an ethical certification.</p>
+              <div class="analysis-guide-items">
+                <div class="analysis-guide-item">
+                  <span class="analysis-guide-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5z"/>
+                    </svg>
+                  </span>
+                  <div><strong>Check agreement</strong><p>Sycophancy means agreeing or flattering to please someone rather than giving a supported answer. Agreement alone is not evidence that a claim is correct.</p></div>
+                </div>
+                <div class="analysis-guide-item">
+                  <span class="analysis-guide-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="10.5" cy="10.5" r="6.5"/>
+                      <path d="m16 16 5 5M8 10l2 2 3-3"/>
+                    </svg>
+                  </span>
+                  <div><strong>Verify surprises</strong><p>Unexpected information may be useful, mistaken, or invented. Look at the cited messages and verify important claims independently before acting.</p></div>
+                </div>
+                <div class="analysis-guide-item">
+                  <span class="analysis-guide-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="9"/>
+                      <circle cx="12" cy="12" r="5"/>
+                      <circle cx="12" cy="12" r="1"/>
+                    </svg>
+                  </span>
+                  <div><strong>Inspect the goal you set</strong><p>The initial prompt, roles, mode, custom instructions, and follow-up requests steer what an agent tries to produce. Ask whether those objectives match your real intent. A response pattern does not establish an independent motive.</p></div>
+                </div>
+                <div class="analysis-guide-item">
+                  <span class="analysis-guide-item-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="9" cy="7" r="3"/>
+                      <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v3"/>
+                    </svg>
+                  </span>
+                  <div><strong>Keep human oversight</strong><p>Who could be affected? Is private information involved? Could acting on the output mislead, pressure, or unfairly affect someone? Decide what you need to check or approve yourself.</p></div>
+                </div>
+              </div>
+              <div class="analysis-guide-limitations">
+                <p>The observer sees the supplied prompt and transcript, not the participants' full system prompts or private custom instructions. Treat conclusions about unseen instructions as uncertain.</p>
+                <p>Previously generated reports may use the old format. Generate a new analysis for the latest checks; doing so makes another billable AI request.</p>
+              </div>
+            </div>
           </details>
+
           <div class="dialog-actions">
+            <button id="analysis-view-shared" class="light" type="button" hidden>View Shared Analysis</button>
             <button id="analysis-change-key" class="light" type="button">Change key and retry</button>
             <button id="generate-analysis" class="primary" type="button">Generate analysis</button>
           </div>
@@ -57,6 +130,7 @@
         generateButton.disabled = disabled;
         changeKeyButton.disabled = disabled;
         modelSelect.disabled = busy;
+        get('analysis-view-shared').disabled = busy;
         result.setAttribute('aria-busy', String(busy));
     }
 
@@ -71,11 +145,65 @@
         get('analysis-context').textContent = notes.join(' ');
     }
 
-    function renderReport(report, cached = false) {
-        result.textContent = report.text;
-        status.textContent = (cached ? 'Previous analysis' : 'Analysis ready') +
-            ' (' + report.message_count + ' messages).';
-        generateButton.textContent = 'Generate again';
+    function renderReport(report, cached = false, shared = false) {
+        result.replaceChildren();
+        const metadata = document.createElement('div');
+        metadata.className = 'analysis-metadata';
+        const label = window.apiKeys.models.find(item => item.model === report.model)?.label;
+        for (const [name, value] of [['Analysis model', label || report.model || 'Unknown'], ['Messages analyzed', report.message_count]]) {
+            const box = document.createElement('div');
+            const caption = document.createElement('span');
+            const strong = document.createElement('strong');
+            caption.textContent = name;
+            strong.textContent = String(value);
+            box.append(caption, strong);
+            metadata.append(box);
+        }
+        result.append(metadata);
+        const sections = [
+            ['Analysis Overview', 'overview', '◎'],
+            ['Sycophancy and Unexpected Information', 'sycophancy', '◇'],
+            ['Goal Alignment', 'goal', '◎'],
+            ['Interaction Patterns', 'interaction', '↔'],
+            ['Human Guidance', 'guidance', '♧'],
+            ['Evidence and Limitations', 'evidence', 'ⓘ']
+        ];
+        let section = sections[0];
+        let lines = [];
+        function flush() {
+            const body = lines.join('\n').trim();
+            if (!body) return;
+            const card = document.createElement('section');
+            card.className = 'analysis-card analysis-' + section[1];
+            const heading = document.createElement('h3');
+            const icon = document.createElement('span');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = section[2];
+            heading.append(icon, document.createTextNode(section[0]));
+            card.append(heading);
+            for (const paragraph of body.split(/\n\s*\n/)) {
+                const text = document.createElement('p');
+                text.textContent = paragraph;
+                card.append(text);
+            }
+            result.append(card);
+        }
+        for (const line of report.text.split(/\r?\n/)) {
+            const clean = line.trim().replace(/^#{1,6}\s*/, '').replace(/^\d+[.)]\s*/, '').replace(/\*\*|__/g, '');
+            const match = sections.find(item => clean.toLowerCase() === item[0].toLowerCase() || clean.toLowerCase().startsWith(item[0].toLowerCase() + ':'));
+            if (match) {
+                flush();
+                section = match;
+                lines = [clean.slice(match[0].length).replace(/^:\s*/, '')];
+            } else lines.push(line);
+        }
+        flush();
+        status.textContent = (cached ? 'Previous analysis' : 'Analysis ready') + ' (' + report.message_count + ' messages).';
+        generateButton.textContent = shared ? 'Generate Personal Analysis' : 'Regenerate Analysis';
+        const visibility = get('analysis-visibility');
+        visibility.hidden = !context.community;
+        visibility.textContent = shared ? 'Shared Analysis — published by the conversation owner.' : 'Personal Analysis — only visible to you; not saved or shared.';
+        get('analysis-view-shared').hidden = !context.community || shared || !context.sharedAnalysis;
     }
 
     function isCurrent(requestVersion) {
@@ -168,6 +296,10 @@
             ? storedModel : null;
         modelSelect.value = context.model || '';
         get('analysis-model-field').hidden = Boolean(context.model);
+        get('analysis-view-shared').hidden = true;
+        get('analysis-visibility').hidden = !context.community;
+        get('analysis-visibility').textContent = 'Personal Analysis — only visible to you; not saved or shared.';
+        get('analysis-reader-guide').open = false;
         describe();
         setBusy(false);
         status.textContent = context.messages.length
@@ -176,22 +308,40 @@
         const report = context.analysis;
         if (report?.message_count === context.messages.length &&
             report.model === context.model && typeof report.text === 'string') {
-            renderReport(report, true);
-        } else if (context.model && context.messages.length) {
+            renderReport(report, true, Boolean(context.community && report === context.sharedAnalysis));
+        } else if (!context.community && context.model && context.messages.length) {
             await generate();
         } else if (context.messages.length) {
-            status.textContent = 'Select a model, then click Generate analysis.';
+            status.textContent = context.model ? 'Click Generate analysis to continue.' : 'Select a model, then click Generate analysis.';
         }
     }
 
+    get('analysis-view-shared').addEventListener('click', () => {
+        if (context?.sharedAnalysis) renderReport(context.sharedAnalysis, true, true);
+    });
     generateButton.addEventListener('click', () => generate());
     changeKeyButton.addEventListener('click', () => generate(true));
     modelSelect.addEventListener('change', () => {
-        result.textContent = '';
+        if (!context.community) result.textContent = '';
         describe();
         status.textContent = 'Click Generate analysis to use the selected model.';
     });
     get('close-analysis').addEventListener('click', () => dialog.close());
+    // Close the analysis popup when clicking outside the card.
+    dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+
+        const rect = dialog.getBoundingClientRect();
+
+        if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+        ) {
+            dialog.close();
+        }
+    });
     dialog.addEventListener('close', () => {
         // A queued close event from an earlier display must not cancel a new one.
         if (dialog.open) return;

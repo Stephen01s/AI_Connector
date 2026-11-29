@@ -595,46 +595,227 @@ footer span {
   display: none;
 }
 
+/* Conversation analysis dialog */
 .sign-in-dialog.analysis-dialog {
-  width: min(720px, calc(100% - 28px));
+  --analysis-muted: #65758e;
+  --analysis-border: #d8dfec;
+  --analysis-blue: #354e83;
+  --analysis-purple: #7961b5;
+  --analysis-neutral: #f0f2f7;
+  --analysis-blue-bg: #e8eef8;
+  --analysis-purple-bg: #efebf8;
+  width: min(875px, calc(100% - 28px));
+  padding: 26px;
+  border-radius: 20px;
+}
+.analysis-dialog [hidden] { display: none; }
+.analysis-dialog .analysis-heading {
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--analysis-border);
+}
+.analysis-heading-main { display: flex; align-items: center; gap: 12px; }
+.analysis-heading-icon {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--analysis-blue-bg); color: var(--analysis-blue);
+  flex-shrink: 0;
 }
 
-.analysis-dialog [hidden] {
-  display: none;
+.analysis-heading-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
-
-.analysis-dialog .dialog-actions {
-  flex-wrap: wrap;
-}
-
-.analysis-notice,
-#analysis-status {
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.analysis-result {
+.analysis-dialog .dialog-heading h2 { font-size: 20px; }
+.analysis-dialog .dialog-close { background: transparent; font-size: 27px; flex-shrink: 0; }
+.analysis-dialog #analysis-context,
+.analysis-dialog #analysis-status,
+.analysis-dialog #analysis-visibility { color: var(--analysis-muted); font-size: 12px; line-height: 1.6; }
+.analysis-dialog #analysis-visibility { font-weight: 600; }
+.analysis-result { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.analysis-result:empty { display: none; }
+.analysis-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.analysis-metadata > div { display: grid; gap: 5px; padding: 14px 16px; background: var(--analysis-neutral); border-radius: 10px; }
+.analysis-metadata span { font-size: 11px; color: var(--analysis-muted); }
+.analysis-metadata strong { font-size: 15px; }
+.analysis-card { padding: 16px 18px; border-radius: 10px; background: var(--analysis-neutral); }
+.analysis-card h3 { display: flex; gap: 9px; align-items: center; margin: 0 0 10px; font-size: 14px; color: var(--analysis-blue); }
+.analysis-card p { margin: 0 0 10px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
+.analysis-card p:last-child { margin-bottom: 0; }
+.analysis-overview { background: transparent; border: 1px solid var(--analysis-border); }
+.analysis-sycophancy { background: var(--analysis-blue-bg); }
+.analysis-goal { background: var(--analysis-purple-bg); }
+.analysis-goal h3 { color: var(--analysis-purple); }
+/* Analysis disclaimer */
+.analysis-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--analysis-neutral);
+  color: var(--analysis-muted);
   font-size: 12px;
   line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
+.analysis-notice-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.analysis-notice strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.analysis-notice p {
+  margin: 0;
+}
+
+/* Collapsible ethics and AI goals guide */
 .analysis-reader-guide {
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #dfe2e8;
-  font-size: 11px;
-  line-height: 1.6;
+  margin: 14px 0;
+  padding: 0;
+  border: 1px solid var(--analysis-border);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow: hidden;
 }
 
 .analysis-reader-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
   cursor: pointer;
+  list-style: none;
+}
+
+.analysis-reader-guide summary::-webkit-details-marker {
+  display: none;
+}
+
+.analysis-reader-guide summary::marker {
+  content: "";
+}
+
+.analysis-reader-guide summary:hover {
+  background: var(--analysis-neutral);
+}
+
+.analysis-guide-icon,
+.analysis-guide-chevron {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--analysis-blue);
+}
+
+.analysis-guide-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.analysis-guide-heading strong {
+  font-size: 14px;
   font-weight: 600;
 }
 
-.analysis-reader-guide li {
-  margin-bottom: 8px;
+.analysis-guide-heading > span {
+  color: var(--analysis-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.analysis-guide-chevron {
+  transition: transform 0.2s ease;
+}
+
+.analysis-reader-guide[open] .analysis-guide-chevron {
+  transform: rotate(180deg);
+}
+
+.analysis-guide-content {
+  padding: 16px;
+  border-top: 1px solid var(--analysis-border);
+}
+
+.analysis-guide-content p {
+  margin: 0;
+}
+
+.analysis-guide-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.analysis-guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.analysis-guide-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--analysis-neutral);
+  color: var(--analysis-blue);
+}
+
+.analysis-guide-item-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.analysis-guide-item strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.analysis-guide-limitations {
+  padding-top: 14px;
+  border-top: 1px solid var(--analysis-border);
+  color: var(--analysis-muted);
+  font-size: 12px;
+}
+
+.analysis-guide-limitations p + p {
+  margin-top: 10px;
+}
+.analysis-dialog .dialog-actions { flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--analysis-border); }
+.analysis-dialog .dialog-actions button { border-radius: 6px; font-size: 12px; }
+.dark-mode .analysis-dialog {
+  --analysis-muted: #aeb7c6;
+  --analysis-border: #414958;
+  --analysis-blue: #a9bde7;
+  --analysis-purple: #c2afea;
+  --analysis-neutral: #303746;
+  --analysis-blue-bg: #293750;
+  --analysis-purple-bg: #332b46;
+}
+@media (max-width: 600px) {
+  .sign-in-dialog.analysis-dialog { padding: 18px; border-radius: 14px; }
+  .analysis-metadata { grid-template-columns: 1fr; }
+  .analysis-card { padding: 14px; }
 }
 
 .sign-in-dialog {

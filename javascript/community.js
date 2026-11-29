@@ -71,22 +71,13 @@ function selectCommunityAnalysis(chat, messages) {
         text: data.content || ''
     }));
 
-    const cached = communityAnalysisCache.get(
-        chat.id
-    );
-
-    if (
-        cached?.message_count === selectedCommunityMessages.length
-    ) {
-        chat.analysis = cached;
-    }
-
     analysisButton.hidden = false;
     analysisButton.disabled = !selectedCommunityMessages.length;
 
     const hasAnalysis =
         chat.analysis?.message_count === selectedCommunityMessages.length &&
-        typeof chat.analysis?.text === 'string';
+        typeof chat.analysis?.text === 'string' ||
+        communityAnalysisCache.get(chat.id)?.message_count === selectedCommunityMessages.length;
 
     setAnalysisButtonLabel(
         hasAnalysis ? 'View Analysis' : 'Analyze conversation'
@@ -111,7 +102,9 @@ analysisButton.addEventListener('click', async () => {
         mode: chat.mode ?? null,
         model: chat.model_a_model || null,
         messages: selectedCommunityMessages,
-        analysis: chat.analysis,
+        community: true,
+        sharedAnalysis: chat.analysis?.message_count === selectedCommunityMessages.length ? chat.analysis : null,
+        analysis: chat.analysis?.message_count === selectedCommunityMessages.length ? chat.analysis : communityAnalysisCache.get(cacheKey),
 
         onResult: report => {
             // Community is read-only.
@@ -120,7 +113,6 @@ analysisButton.addEventListener('click', async () => {
 
             communityAnalysisCache.set(cacheKey, report);
 
-            chat.analysis = report;
 
             if (selectedCommunityChat === chat) {
                 setAnalysisButtonLabel('View Analysis');
