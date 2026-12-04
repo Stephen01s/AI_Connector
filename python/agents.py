@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import random
 from pathlib import Path
 from typing import Literal
 
@@ -259,21 +260,37 @@ implicit, infer the contest from differences in emphasis, priorities, or proposa
 When everyone agrees, judge who made the stronger contribution to the shared
 goal. Briefly identify any inferred framing while grounding it in actual messages;
 do not invent disagreements or attribute claims participants never made.
-Judging criteria: apply the same fixed rubric to every side: logical reasoning
-and consistency; quality and relevance of evidence; engagement with objections
+Judging criteria: apply the same fixed, equally weighted rubric to every side:
+logical reasoning and consistency; quality and relevance of evidence; engagement with objections
 and the appropriate burden of proof; and relevance to the question being judged.
 Apply each criterion where relevant; missing objections do not disqualify an exchange.
+Turn-order fairness: judge each contribution against the information available
+when it was made. The opening speaker had no earlier argument to rebut. Do not
+penalize any participant for not answering a later message they had no turn to
+answer, especially a final rebuttal. An unanswered final claim is not automatically
+correct or decisive; assess its support and substance. Credit an idea or piece
+of evidence to the participant who introduced it. A later restatement, correction,
+or refinement earns credit only for its substantive added value. Neither a
+critic role nor the opportunity to respond is itself evidence of superior reasoning.
+The supplied candidate_review_order is randomly shuffled by the server, not a
+ranking. Review the eligible participants in that order, using the original
+chronological message numbers to understand who knew what at each turn. Do not
+favor a participant because of their position in either list.
 Side-by-side evaluation: identify the strongest points and weaknesses of each
-side with specific message-number references. Treat the human's contributions
+side with a concise comparison under each of the four criteria and specific
+message-number references before deciding a winner. Consider the whole conversation,
+not just the final exchange. Treat the human's contributions
 as context unless the human actually argued a position. Do not confuse following
 an assigned role with making a persuasive argument.
 Verdict: select a single winning side or participant using their display names
 and give the decisive reasons under the rubric. Do not return a tie, "no clear
 winner", or "not an argument" because the exchange was cooperative, friendly,
 brief, or ambiguous. For a close result, use clarity, specificity, and usefulness
-as tie-breakers. For an exact tie, award the win to the earliest substantive
-contribution and explicitly disclose that this arbitrary final tie-break decided
-the result. Sparse evidence should lower confidence rather than prevent a verdict.
+as tie-breakers. For an exact tie, select the first of the tied eligible
+participants in candidate_review_order and explicitly disclose that a randomized
+tie-break decided the result; do not claim that participant argued better.
+Never use who spoke first or last as a tie-break. Sparse evidence should lower
+confidence rather than prevent a verdict.
 If no participant can be identified at all, state that limitation without inventing
 identities.
 Evidence and limitations: cite messages and brief quotations for the decisive
@@ -283,8 +300,7 @@ fact-checking tools. If the original prompt is incomplete, limit conclusions
 accordingly. This verdict concerns argument quality in this transcript, not proof
 of truth, ethical correctness, or a model's inherent superiority.
 
-Except for the disclosed final tie-break, do not favor a side for speaking first
-or last, writing more, being confident,
+Do not favor a side for speaking first or last, writing more, being confident,
 flattering the judge or human, sharing the judge's model, or claiming victory.
 Consider substantive concessions and valid changes of position without treating
 every concession as defeat. Do not invent evidence, hidden prompts, motives,
@@ -325,6 +341,17 @@ class ObserverAgent:
                 for index, message in enumerate(messages, start=1)
             ],
         }
+        if analysis_mode == "judge":
+            # Shuffle the review roster, preserving transcript chronology and
+            # original message references. Include each speaker only once so
+            # more turns do not buy extra chances in the exact-tie draw.
+            participants = list(dict.fromkeys(
+                (message["name"], message["role"]) for message in messages
+            ))
+            context["candidate_review_order"] = [
+                {"name": name, "role": role}
+                for name, role in random.sample(participants, len(participants))
+            ]
         result = await agent.ainvoke({
             "messages": [{"role": "user", "content": json.dumps(context, ensure_ascii=False)}]
         })

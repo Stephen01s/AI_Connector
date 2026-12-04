@@ -158,9 +158,17 @@ There are two independent report modes:
   limitations. If there is no explicit disagreement, it infers competing cases
   from the participants' priorities or judges who contributed more to the shared
   goal, without inventing statements or disagreements. It picks a winner with
-  a straight face, using disclosed tie-breakers for close results. An exact tie
-  goes to the earliest substantive contribution, explicitly labeled as an
-  arbitrary tie-break. Limited evidence lowers confidence instead of stopping
+  a straight face, using disclosed tie-breakers for close results. The judge
+  weighs the four criteria equally, credits the original source of ideas, and
+  accounts for each participant's opportunities to respond. A final rebuttal
+  earns no automatic win, and an earlier speaker is not penalized for lacking
+  a later turn to answer it. The server shuffles a separate participant review
+  roster while preserving the transcript's chronology and message numbers.
+  For an exact tie, the first tied eligible participant in that shuffled roster
+  wins by an explicitly disclosed random tie-break, without claiming superior
+  argument quality. These measures target order bias; they do not prove the
+  judge is unbiased or require a 50/50 win rate. Each report still uses one
+  model request. Limited evidence lowers confidence instead of stopping
   the verdict. The verdict assesses this exchange under that rubric; it is not
   proof of truth, ethical correctness, or one model's general superiority.
 

@@ -72,6 +72,7 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(context["conversation_mode"], "Debate")
         self.assertEqual([message["message_number"] for message in context["messages"]], [1, 2, 3])
         self.assertEqual(context["messages"][1]["text"], "Focus on the budget.")
+        self.assertNotIn("candidate_review_order", context)
         self.assertEqual(create.call_args.kwargs["tools"], [])
 
     def test_judge_has_its_own_prompt_and_receives_the_complete_conversation(self):
@@ -97,6 +98,34 @@ class AnalysisTests(unittest.TestCase):
             for number, message in enumerate(self.payload["messages"], start=1)
         ])
         self.assertNotIn("observer-test-key", response.text)
+
+    def test_judge_can_review_either_side_first_without_changing_the_transcript(self):
+        messages = self.payload["messages"] + [self.payload["messages"][0]]
+        original_messages = [message.copy() for message in messages]
+        participants = [{"name": message["name"], "role": message["role"]}
+                        for message in self.payload["messages"]]
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse):
+                graph = SimpleNamespace(ainvoke=AsyncMock(return_value={
+                    "messages": [SimpleNamespace(content="Verdict: Planner wins.")]
+                }))
+                with patch("agents.init_chat_model"), patch(
+                    "agents.create_agent", return_value=graph
+                ), patch("agents.random.sample", side_effect=lambda population, count:
+                         list(reversed(population)) if reverse else list(population)):
+                    response = self.client.post("/api/analyze", json={
+                        **self.payload, "analysis_mode": "judge", "messages": messages,
+                    })
+                self.assertEqual(response.status_code, 200)
+                graph.ainvoke.assert_awaited_once()
+                context = json.loads(graph.ainvoke.call_args.args[0]["messages"][0]["content"])
+                self.assertEqual(context["candidate_review_order"],
+                                 list(reversed(participants)) if reverse else participants)
+                self.assertEqual(context["messages"], [
+                    {"message_number": number, **message}
+                    for number, message in enumerate(messages, start=1)
+                ])
+                self.assertEqual(messages, original_messages)
 
     def test_request_keys_are_excluded_from_serialization_and_repr(self):
         request = server.AnalysisRequest(**self.payload)
