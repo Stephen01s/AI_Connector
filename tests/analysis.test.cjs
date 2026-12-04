@@ -296,7 +296,7 @@ test('community reports stay private and shared reports are offered only for the
     await app.get('analysis-mode').emit('change');
     assert.equal(app.reportText(), '');
     assert.equal(app.get('analysis-view-shared').hidden, true);
-    app.controls.text = 'Verdict: Not an argument; no winner is applicable.';
+    app.controls.text = 'Verdict: A wins for the more specific contribution to the shared goal.';
     await app.get('generate-analysis').emit('click');
     assert.ok(app.get('analysis-visibility').textContent.startsWith('Personal Analysis'));
     assert.equal(app.saved[0].reports.observer, undefined);

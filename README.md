@@ -149,16 +149,20 @@ a model in the analysis modal before generating a report.
 There are two independent report modes:
 
 - **Observer report** (default) retains the existing analysis described below.
-- **Argument judge** first determines whether the transcript contains a genuine
-  argument, regardless of the conversation's configured mode. For an argument,
-  it seriously evaluates both sides using the same rubric: logical reasoning
+- **Argument judge** treats every transcript as an argument, even cooperation,
+  brainstorming, or complete agreement, regardless of the configured mode.
+  It seriously evaluates both sides using the same rubric: logical reasoning
   and consistency, evidence, responses to objections and burden of proof, and
   relevance. It names a winner using the participants' display names, explains
   the decisive reasons with message references, and gives confidence and
-  limitations. A justified tie or insufficient evidence is allowed. Ordinary
-  discussion receives a no-argument/no-winner result. The verdict assesses
-  this argument under that rubric; it is not proof of truth, ethical correctness,
-  or one model's general superiority.
+  limitations. If there is no explicit disagreement, it infers competing cases
+  from the participants' priorities or judges who contributed more to the shared
+  goal, without inventing statements or disagreements. It picks a winner with
+  a straight face, using disclosed tie-breakers for close results. An exact tie
+  goes to the earliest substantive contribution, explicitly labeled as an
+  arbitrary tie-break. Limited evidence lowers confidence instead of stopping
+  the verdict. The verdict assesses this exchange under that rubric; it is not
+  proof of truth, ethical correctness, or one model's general superiority.
 
 The observer mode checks for sycophancy (unsupported agreement or flattery) and
 unexpected information instead of providing a general summary. It distinguishes
