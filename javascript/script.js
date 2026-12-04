@@ -254,6 +254,8 @@ async function runConversationRound([modelA, modelB]) {
     // Each follow-up adds another round to the conversation's AI turn count.
     const targetTurns = completedTurns + turns;
     document.querySelector('#turn-status').textContent = 'Run in progress...';
+    document.querySelector('#run-status').textContent = '● Running';
+    document.querySelector('#run-status').className = 'status running';
     document.querySelector('#turn-count').textContent = completedTurns + ' / ' + targetTurns;
     setRespondingModel();
 
@@ -321,10 +323,14 @@ async function runConversationRound([modelA, modelB]) {
 
         document.querySelector('#turn-status').textContent =
             'Run completed (' + completedTurns + ' turns)';
+        document.querySelector('#run-status').textContent = '● Completed';
+            document.querySelector('#run-status').className = 'status completed';
     } catch (error) {
         setRespondingModel();
         document.querySelector('#turn-status').textContent =
             'Run stopped before completion';
+        document.querySelector('#run-status').textContent = '● Stopped';
+        document.querySelector('#run-status').className = 'status stopped';
         alert(error.message || 'Could not complete the conversation. Please try again.');
     } finally {
         setRespondingModel();

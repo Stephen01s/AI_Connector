@@ -2767,3 +2767,16 @@ body .nav-links {
   overflow: visible;
   overflow-wrap: anywhere;
 }
+
+/* Run Details status colors */
+.status.running {
+  color: #4e9c72;
+}
+
+.status.completed {
+  color: #4e9c72;
+}
+
+.status.stopped {
+  color: #dc6262;
+}
