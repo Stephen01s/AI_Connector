@@ -174,7 +174,7 @@ test('saved-run button analyzes the selected transcript using its saved Model A 
 
     await app.select(0);
 
-    assert.equal(app.get('run-detail-title').textContent, 'Garden');
+    assert.equal(app.get('run-detail-title').textContent, 'Plan a community garden with native plants.');
     assert.equal(app.get('analyze-saved-run').hidden, false);
     assert.equal(app.get('analyze-saved-run').disabled, false);
 

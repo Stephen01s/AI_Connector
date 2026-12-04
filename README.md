@@ -129,10 +129,12 @@ require keys supplied through the dialog rather than using a shared server key.
 ## Third-agent conversation analysis
 
 After a round finishes, click Analyze conversation beneath the human-message
-input. A separate modal opens and shows the observer's report. On the Runs
+input. A separate modal opens with a Third-agent mode selector. Choose a mode
+and click Generate analysis; opening the modal or switching modes does not
+make an AI request. On the Runs
 page, select a saved run and use the Analyze conversation button beside its
 title to generate a report. Community conversations have the same button in
-their selected-conversation popup, including Preview conversations. On both
+their selected-conversation popup. On both
 pages the button stays hidden until a conversation has loaded; closing the
 Community popup or deleting the selected run hides it again. An empty selected
 conversation shows a disabled button. When a current report exists, the
@@ -141,15 +143,29 @@ button changes to View analysis.
 Community can display a published report, or generate an analysis using the
 viewer's own provider session key. A viewer's new Community report is cached
 only on their open page and never overwrites the owner's published chat.
-If the conversation has no recorded model (including Preview examples), choose
+If the conversation has no recorded model, choose
 a model in the analysis modal before generating a report.
 
-The observer checks for sycophancy (unsupported agreement or flattery) and
+There are two independent report modes:
+
+- **Observer report** (default) retains the existing analysis described below.
+- **Argument judge** first determines whether the transcript contains a genuine
+  argument, regardless of the conversation's configured mode. For an argument,
+  it seriously evaluates both sides using the same rubric: logical reasoning
+  and consistency, evidence, responses to objections and burden of proof, and
+  relevance. It names a winner using the participants' display names, explains
+  the decisive reasons with message references, and gives confidence and
+  limitations. A justified tie or insufficient evidence is allowed. Ordinary
+  discussion receives a no-argument/no-winner result. The verdict assesses
+  this argument under that rubric; it is not proof of truth, ethical correctness,
+  or one model's general superiority.
+
+The observer mode checks for sycophancy (unsupported agreement or flattery) and
 unexpected information instead of providing a general summary. It distinguishes
 reasoned agreement from people-pleasing and new ideas from unverified claims.
 It also assesses goal alignment and interaction patterns with message references.
 
-Each new report includes plain-language guidance on ethical implications and
+Each new observer report includes plain-language guidance on ethical implications and
 how prompts, roles, modes, and later human requests shape the agents' task goals.
 It identifies relevant risks of acting on the output, suggests a concrete
 verification or oversight step, and poses a reflection question. It must not
@@ -161,13 +177,13 @@ for decisions. It is available even when viewing an older saved report. Use
 Generate again to replace an older report with the new checks; reports are not
 automatically regenerated or billed.
 
-The observer has its own neutral system prompt rather than inheriting Model A's
+Each report mode has its own system prompt rather than inheriting Model A's
 role, mode instructions, or custom instructions. It receives the supplied prompt,
 mode, and transcript, not the participants' full system prompts or private
 custom instructions. Observations are not psychological diagnoses, factual
 verification, an ethical certification, or proof of inherent model traits.
 
-- The observer uses the same model and provider session key as Model A.
+- Both modes use the same model and provider session key as Model A.
   If that provider's key is missing, the existing API-key dialog opens;
   Model B's key is not required.
 - Generating a report is one additional, billable AI request. Reopening an
@@ -175,7 +191,9 @@ verification, an ethical certification, or proof of inherent model traits.
   explicitly requests a fresh report; Change key and retry replaces the
   provider key and generates again.
 - Reports are separate from chat messages and never increase the turn count.
-  Continuing the conversation invalidates the old report.
+  Observer and judge reports are cached separately, so generating one preserves
+  the other. Older reports without a mode are treated as observer reports.
+  Continuing the conversation invalidates both reports.
 - When signed in and the run is saved, the report is stored on that chat.
   Unsaved runs retain their report only on the open page. Keys are never
   stored in the report or chat metadata.
@@ -186,7 +204,9 @@ verification, an ethical certification, or proof of inherent model traits.
   request already accepted by the provider may still finish and be billed.
 
 Both the frontend and Python backend must be updated for analysis to work.
-Local development uses the local backend automatically; keep Uvicorn running.
+The shared API configuration currently uses Render even for local frontend
+pages; redeploy the Python service there, or set apiUrl to your local backend
+and keep Uvicorn running while testing locally.
 
 ## Custom instructions for each model
 
@@ -277,8 +297,8 @@ or write to the hosted database.
 - python/server.py - FastAPI endpoint that runs the feedback loop
 - javascript/api-keys.js - provider key dialog and session storage
 - javascript/api-config.js - shared local/hosted backend selection
-- javascript/analysis.js - shared observer modal and analysis requests
-- python/agents.py - conversation agents and a neutral observer with per-request credentials
+- javascript/analysis.js - shared observer/judge modal and analysis requests
+- python/agents.py - conversation agents and an observer/judge with per-request credentials
 - json/prompts.json - prompt data
 - requirements.txt - Python dependencies
 - assets/ - reserved for future icons or imagery

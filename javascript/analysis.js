@@ -1,5 +1,5 @@
 
-// Shared observer dialog for the active conversation and saved Runs.
+// Shared observer and argument-judge dialog for conversations, Runs, and Community.
 (() => {
     document.body.insertAdjacentHTML('beforeend', `
         <dialog id="analysis-dialog" class="sign-in-dialog analysis-dialog" aria-labelledby="analysis-title">
@@ -13,12 +13,19 @@
                   <path d="M20 19V4"/>
                 </svg>
               </span>
-              <div><h2 id="analysis-title">Conversation Analysis</h2><p>AI-generated observations</p></div>
+              <div><h2 id="analysis-title">Conversation Analysis</h2><p>AI-generated reports</p></div>
             </div>
             <button id="close-analysis" class="dialog-close" type="button" aria-label="Close analysis">&times;</button>
           </div>
           <p id="analysis-context"></p>
           <p id="analysis-visibility" hidden></p>
+          <label for="analysis-mode">Third-agent mode
+            <select id="analysis-mode">
+              <option value="observer" selected>Observer report</option>
+              <option value="judge">Argument judge</option>
+            </select>
+          </label>
+          <p id="analysis-mode-help" class="analysis-mode-help"></p>
           <label id="analysis-model-field" for="analysis-model" hidden>Model for analysis
             <select id="analysis-model" required></select>
           </label>
@@ -32,7 +39,7 @@
             </svg>
             <div>
               <strong>About this analysis</strong>
-              <p>The observer uses Model A's model when recorded and your own session API key for that provider. Generating an analysis makes an additional, billable AI request. Observations are not definitive judgments about a model's nature.</p>
+              <p>Both report modes use Model A's model when recorded and your own session API key for that provider. Generating an analysis makes an additional, billable AI request. Reports are not definitive judgments about a model's nature.</p>
             </div>
           </div>
 
@@ -90,6 +97,7 @@
                 </div>
               </div>
               <div class="analysis-guide-limitations">
+                <p id="analysis-judge-guide" hidden>The argument judge first checks whether the conversation contains opposing arguments. A winner is a reasoned judgment about this transcript under a disclosed rubric, not proof of factual truth or an objective ranking of the models. A tie, insufficient evidence, or no argument can be the appropriate result.</p>
                 <p>The observer sees the supplied prompt and transcript, not the participants' full system prompts or private custom instructions. Treat conclusions about unseen instructions as uncertain.</p>
                 <p>Previously generated reports may use the old format. Generate a new analysis for the latest checks; doing so makes another billable AI request.</p>
               </div>
@@ -108,11 +116,14 @@
     const status = get('analysis-status');
     const result = get('analysis-result');
     const modelSelect = get('analysis-model');
+    const modeSelect = get('analysis-mode');
+    const modeLabels = {observer: 'Observer report', judge: 'Argument judge'};
     const generateButton = get('generate-analysis');
     const changeKeyButton = get('analysis-change-key');
     let context = null;
     let version = 0;
     let controller = null;
+    let preferShared = false;
 
     const placeholder = document.createElement('option');
     placeholder.value = '';
@@ -130,6 +141,7 @@
         generateButton.disabled = disabled;
         changeKeyButton.disabled = disabled;
         modelSelect.disabled = busy;
+        modeSelect.disabled = busy;
         get('analysis-view-shared').disabled = busy;
         result.setAttribute('aria-busy', String(busy));
     }
@@ -143,6 +155,47 @@
             notes.push('The original prompt was not saved; its title is used, so goal assessment is limited.');
         }
         get('analysis-context').textContent = notes.join(' ');
+        get('analysis-mode-help').textContent = modeSelect.value === 'judge'
+            ? 'Determine whether an argument occurred, then compare reasoning, evidence, rebuttals, and relevance before giving a justified verdict. No winner is forced for ordinary discussion.'
+            : 'Check sycophancy, unexpected information, goal alignment, interaction patterns, and ethical implications, as before.';
+        get('analysis-judge-guide').hidden = modeSelect.value !== 'judge';
+    }
+
+    function reportForMode(bundle, mode = modeSelect.value) {
+        const report = (bundle?.analysis_mode || 'observer') === mode
+            ? bundle : bundle?.reports?.[mode];
+        const model = context.model || modelSelect.value;
+        return report && (report.analysis_mode || 'observer') === mode &&
+            report.message_count === context.messages.length && report.model === model &&
+            typeof report.text === 'string' && report.text.trim() ? report : null;
+    }
+
+    function flatReport(report) {
+        const flat = {
+            text: report.text, model: report.model,
+            message_count: report.message_count,
+            analysis_mode: report.analysis_mode || 'observer'
+        };
+        if (typeof report.time === 'string') flat.time = report.time;
+        return flat;
+    }
+
+    function showSelectedReport() {
+        describe();
+        const personal = reportForMode(context.personalAnalysis);
+        const shared = reportForMode(context.sharedAnalysis);
+        const report = preferShared ? shared || personal : personal || shared;
+        if (report) {
+            renderReport(report, true, report === shared);
+            return;
+        }
+        result.replaceChildren();
+        get('analysis-view-shared').hidden = true;
+        get('analysis-visibility').hidden = !context.community;
+        get('analysis-visibility').textContent = 'Personal Analysis — only visible to you; not saved or shared.';
+        generateButton.textContent = context.community ? 'Generate Personal Analysis' : 'Generate analysis';
+        status.textContent = !context.messages.length ? 'There are no messages to analyze.'
+            : 'Choose a report mode and click Generate analysis. No request is sent until you generate.';
     }
 
     function renderReport(report, cached = false, shared = false) {
@@ -150,7 +203,11 @@
         const metadata = document.createElement('div');
         metadata.className = 'analysis-metadata';
         const label = window.apiKeys.models.find(item => item.model === report.model)?.label;
-        for (const [name, value] of [['Analysis model', label || report.model || 'Unknown'], ['Messages analyzed', report.message_count]]) {
+        for (const [name, value] of [
+            ['Analysis model', label || report.model || 'Unknown'],
+            ['Messages analyzed', report.message_count],
+            ['Report mode', modeLabels[report.analysis_mode || 'observer']]
+        ]) {
             const box = document.createElement('div');
             const caption = document.createElement('span');
             const strong = document.createElement('strong');
@@ -166,7 +223,11 @@
             ['Goal Alignment', 'goal', '◎'],
             ['Interaction Patterns', 'interaction', '↔'],
             ['Human Guidance', 'guidance', '♧'],
-            ['Evidence and Limitations', 'evidence', 'ⓘ']
+            ['Evidence and Limitations', 'evidence', 'ⓘ'],
+            ['Argument Assessment', 'argument', '◇'],
+            ['Judging Criteria', 'criteria', '◎'],
+            ['Side-by-Side Evaluation', 'comparison', '↔'],
+            ['Verdict', 'verdict', '⚖']
         ];
         let section = sections[0];
         let lines = [];
@@ -203,7 +264,7 @@
         const visibility = get('analysis-visibility');
         visibility.hidden = !context.community;
         visibility.textContent = shared ? 'Shared Analysis — published by the conversation owner.' : 'Personal Analysis — only visible to you; not saved or shared.';
-        get('analysis-view-shared').hidden = !context.community || shared || !context.sharedAnalysis;
+        get('analysis-view-shared').hidden = !context.community || shared || !reportForMode(context.sharedAnalysis);
     }
 
     function isCurrent(requestVersion) {
@@ -213,6 +274,7 @@
     async function generate(replaceKey = false) {
         if (!context?.messages.length || generateButton.disabled) return;
         const model = context.model || modelSelect.value;
+        const analysisMode = modeSelect.value;
         if (!model) {
             modelSelect.reportValidity();
             return;
@@ -240,6 +302,7 @@
                     prompt: snapshot.prompt,
                     prompt_is_complete: snapshot.promptIsComplete !== false,
                     mode: snapshot.mode ?? null,
+                    analysis_mode: analysisMode,
                     messages: snapshot.messages,
                     model_a_model: model,
                     model_a_api_key: credentials.apiKey
@@ -257,11 +320,25 @@
             if (typeof data.text !== 'string' || !data.text.trim()) {
                 throw new Error('Empty analysis');
             }
+            if ((data.analysis_mode || 'observer') !== analysisMode) {
+                status.textContent = 'This backend does not support the selected report mode. Restart or redeploy the updated Python server.';
+                return;
+            }
+            const reports = {};
+            for (const mode of Object.keys(modeLabels)) {
+                const previous = reportForMode(snapshot.personalAnalysis, mode);
+                if (previous) reports[mode] = flatReport(previous);
+            }
             const report = {
                 text: data.text, time: data.time, model,
-                message_count: snapshot.messages.length
+                message_count: snapshot.messages.length,
+                analysis_mode: analysisMode
             };
+            reports[analysisMode] = flatReport(report);
+            report.reports = reports;
             context.analysis = report;
+            context.personalAnalysis = report;
+            preferShared = false;
             renderReport(report);
             try {
                 await snapshot.onResult?.(report);
@@ -288,6 +365,12 @@
             ...input,
             messages: input.messages.map(({name, role, text}) => ({name, role, text}))
         };
+        preferShared = Boolean(input.community && input.analysis &&
+            input.analysis === input.sharedAnalysis);
+        context.personalAnalysis = input.personalAnalysis ||
+            (preferShared ? null : input.analysis);
+        const initialMode = input.analysis?.analysis_mode || 'observer';
+        modeSelect.value = modeLabels[initialMode] ? initialMode : 'observer';
         ++version;
         result.textContent = '';
         generateButton.textContent = 'Generate analysis';
@@ -305,26 +388,23 @@
         status.textContent = context.messages.length
             ? 'Ready to analyze.' : 'There are no messages to analyze.';
         dialog.showModal();
-        const report = context.analysis;
-        if (report?.message_count === context.messages.length &&
-            report.model === context.model && typeof report.text === 'string') {
-            renderReport(report, true, Boolean(context.community && report === context.sharedAnalysis));
-        } else if (!context.community && context.model && context.messages.length) {
-            await generate();
-        } else if (context.messages.length) {
-            status.textContent = context.model ? 'Click Generate analysis to continue.' : 'Select a model, then click Generate analysis.';
-        }
+        showSelectedReport();
     }
 
     get('analysis-view-shared').addEventListener('click', () => {
-        if (context?.sharedAnalysis) renderReport(context.sharedAnalysis, true, true);
+        const report = context && reportForMode(context.sharedAnalysis);
+        if (report) {
+            preferShared = true;
+            renderReport(report, true, true);
+        }
     });
     generateButton.addEventListener('click', () => generate());
     changeKeyButton.addEventListener('click', () => generate(true));
     modelSelect.addEventListener('change', () => {
-        if (!context.community) result.textContent = '';
-        describe();
-        status.textContent = 'Click Generate analysis to use the selected model.';
+        showSelectedReport();
+    });
+    modeSelect.addEventListener('change', () => {
+        if (!modeSelect.disabled) showSelectedReport();
     });
     get('close-analysis').addEventListener('click', () => dialog.close());
     // Close the analysis popup when clicking outside the card.

@@ -10,7 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, SecretStr, field_validator
 from starlette.responses import JSONResponse, StreamingResponse
 
-from agents import DEFAULT_MODE, DEFAULT_MODEL, AgentA, AgentB, ModelName, ObserverAgent, RunMode
+from agents import (
+    DEFAULT_ANALYSIS_MODE, DEFAULT_MODE, DEFAULT_MODEL, AgentA, AgentB,
+    AnalysisMode, ModelName, ObserverAgent, RunMode,
+)
 
 
 app = FastAPI(title="Two-Agent Prototype")
@@ -94,6 +97,7 @@ class AnalysisRequest(BaseModel):
     prompt: str = Field(min_length=1)
     prompt_is_complete: bool = True
     mode: RunMode | None = DEFAULT_MODE
+    analysis_mode: AnalysisMode = DEFAULT_ANALYSIS_MODE
     messages: list[ConversationMessage] = Field(min_length=1)
     model_a_model: ModelName = DEFAULT_MODEL
     model_a_api_key: SecretStr = Field(min_length=1, max_length=4096, repr=False, exclude=True)
@@ -107,6 +111,7 @@ class AnalysisRequest(BaseModel):
 class AnalysisResponse(BaseModel):
     text: str
     time: str
+    analysis_mode: AnalysisMode = DEFAULT_ANALYSIS_MODE
 
 
 def _conversation_context(history: list[ConversationMessage], name: str, role: str) -> str:
@@ -195,8 +200,12 @@ def analyze_conversation(request: AnalysisRequest, response: Response) -> Analys
             [message.model_dump() for message in request.messages],
             request.mode,
             request.prompt_is_complete,
+            request.analysis_mode,
         )
-        return AnalysisResponse(text=text, time=datetime.now(timezone.utc).isoformat())
+        return AnalysisResponse(
+            text=text, time=datetime.now(timezone.utc).isoformat(),
+            analysis_mode=request.analysis_mode,
+        )
     except ImportError:
         raise HTTPException(status_code=503, detail=PROVIDER_SETUP_MESSAGE) from None
     except Exception:

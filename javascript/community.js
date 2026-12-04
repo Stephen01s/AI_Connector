@@ -104,6 +104,7 @@ analysisButton.addEventListener('click', async () => {
         messages: selectedCommunityMessages,
         community: true,
         sharedAnalysis: chat.analysis?.message_count === selectedCommunityMessages.length ? chat.analysis : null,
+        personalAnalysis: communityAnalysisCache.get(cacheKey),
         analysis: chat.analysis?.message_count === selectedCommunityMessages.length ? chat.analysis : communityAnalysisCache.get(cacheKey),
 
         onResult: report => {

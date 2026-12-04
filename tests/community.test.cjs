@@ -5,6 +5,9 @@ const {browser, flush} = require('./browser-harness.cjs');
 
 async function communityBrowser() {
     const app = browser('community.html');
+    const analysisLabel = new app.Element('span');
+    analysisLabel.className = 'analysis-trigger-label';
+    app.get('analyze-community').append(analysisLabel);
     const publishedReport = {
         text: 'Published report', model: 'openai:gpt-4o', message_count: 2
     };
@@ -106,7 +109,7 @@ test('Community hides analysis until a public conversation is selected', async (
     await app.select('garden');
     assert.equal(app.get('analyze-community').hidden, false);
     assert.equal(app.get('analyze-community').disabled, false);
-    assert.equal(app.get('analyze-community').textContent, 'View analysis');
+    assert.equal(app.get('analyze-community').querySelector('.analysis-trigger-label').textContent, 'View Analysis');
     await app.analyze();
     const input = app.opens[0];
     assert.equal(input.model, 'openai:gpt-4o');
@@ -129,7 +132,7 @@ test('analysis is available before a slow comments request completes', async () 
     assert.equal(app.opens[0].messages.length, 2);
     release();
     await pending;
-    assert.equal(app.get('community-detail-title').textContent, 'Garden');
+    assert.equal(app.get('community-detail-title').textContent, 'Plan an accessible community garden.');
 });
 
 test('comments failures do not hide the conversation analysis action', async () => {
@@ -138,7 +141,7 @@ test('comments failures do not hide the conversation analysis action', async () 
     await app.select('garden');
     assert.equal(app.get('analyze-community').hidden, false);
     assert.equal(app.get('analyze-community').disabled, false);
-    assert.equal(app.get('community-detail-title').textContent, 'Garden');
+    assert.equal(app.get('community-detail-title').textContent, 'Plan an accessible community garden.');
     assert.equal(app.get('community-comment-list').children[0].textContent, 'Comments could not be loaded.');
     await app.analyze();
     assert.equal(app.opens[0].messages.length, 2);
@@ -190,7 +193,8 @@ test('Community caches viewer analyses without modifying the published conversat
     app.controls.report = null;
     await app.select('garden');
     await app.analyze();
-    assert.equal(app.opens[1].analysis.text, 'My own observer report');
+    assert.equal(app.opens[1].analysis.text, 'Published report');
+    assert.equal(app.opens[1].personalAnalysis.text, 'My own observer report');
 });
 
 test('older Community conversations use the shared model/key selection flow', async () => {

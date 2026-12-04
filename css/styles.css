@@ -634,11 +634,12 @@ footer span {
 .analysis-dialog .dialog-close { background: transparent; font-size: 27px; flex-shrink: 0; }
 .analysis-dialog #analysis-context,
 .analysis-dialog #analysis-status,
+.analysis-dialog .analysis-mode-help,
 .analysis-dialog #analysis-visibility { color: var(--analysis-muted); font-size: 12px; line-height: 1.6; }
 .analysis-dialog #analysis-visibility { font-weight: 600; }
 .analysis-result { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .analysis-result:empty { display: none; }
-.analysis-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.analysis-metadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .analysis-metadata > div { display: grid; gap: 5px; padding: 14px 16px; background: var(--analysis-neutral); border-radius: 10px; }
 .analysis-metadata span { font-size: 11px; color: var(--analysis-muted); }
 .analysis-metadata strong { font-size: 15px; }

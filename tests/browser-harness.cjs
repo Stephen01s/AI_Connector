@@ -34,6 +34,13 @@ function browser(page = 'runs.html', hostname = 'localhost') {
         }
         get options() { return this.children.filter(child => child.tagName === 'OPTION'); }
         get selectedOptions() { return this.options.filter(option => option.value === this.value); }
+        get textContent() {
+            return (this._textContent || '') + this.children.map(child => child.textContent).join('');
+        }
+        set textContent(value) {
+            this._textContent = String(value ?? '');
+            this.children = [];
+        }
         addEventListener(type, callback, options = {}) {
             this.listeners.set(type, [...(this.listeners.get(type) || []), {callback, options}]);
         }
@@ -58,7 +65,9 @@ function browser(page = 'runs.html', hostname = 'localhost') {
         querySelectorAll(selector) {
             const all = this.children.flatMap(child => [child, ...child.querySelectorAll('*')]);
             return selector === '*' ? all : all.filter(child =>
-                selector.startsWith('.') ? child.classList.contains(selector.slice(1)) : child.id === selector.slice(1)
+                selector.startsWith('.') ? child.classList.contains(selector.slice(1)) :
+                    selector.startsWith('#') ? child.id === selector.slice(1) :
+                    child.tagName.toLowerCase() === selector.toLowerCase()
             );
         }
         querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
@@ -97,6 +106,11 @@ function browser(page = 'runs.html', hostname = 'localhost') {
                 : nodes.find(element => element.classList.contains(selector.slice(1))) || null,
             querySelectorAll: () => [],
             createElement: tag => new Element(tag),
+            createTextNode: text => {
+                const node = new Element('#text');
+                node.textContent = text;
+                return node;
+            },
             addEventListener: (...args) => documentEvents.addEventListener(...args)
         },
         window: {

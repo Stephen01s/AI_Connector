@@ -38,10 +38,11 @@ class AnalysisTests(unittest.TestCase):
             response = self.client.post("/api/analyze", json=self.payload)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["text"], "A neutral report.")
+        self.assertEqual(response.json()["analysis_mode"], "observer")
         self.assertEqual(response.headers["cache-control"], "no-store")
         observer.assert_called_once_with(model="openai:gpt-4o", api_key="observer-test-key")
         observer.return_value.analyze.assert_called_once_with(
-            self.payload["prompt"], self.payload["messages"], "Debate", True
+            self.payload["prompt"], self.payload["messages"], "Debate", True, "observer"
         )
         agent_a.assert_not_called()
         agent_b.assert_not_called()
@@ -73,6 +74,30 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(context["messages"][1]["text"], "Focus on the budget.")
         self.assertEqual(create.call_args.kwargs["tools"], [])
 
+    def test_judge_has_its_own_prompt_and_receives_the_complete_conversation(self):
+        graph = SimpleNamespace(ainvoke=AsyncMock(return_value={
+            "messages": [SimpleNamespace(content="Verdict: Planner wins on reasoning.")]
+        }))
+        with patch("agents.init_chat_model") as initialize, patch(
+            "agents.create_agent", return_value=graph
+        ) as create:
+            response = self.client.post("/api/analyze", json={
+                **self.payload, "analysis_mode": "judge", "mode": "Cooperative Task",
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["analysis_mode"], "judge")
+        initialize.assert_called_once_with("openai:gpt-4o", api_key="observer-test-key")
+        self.assertEqual(create.call_args.kwargs["system_prompt"], agents.ARGUMENT_JUDGE_SYSTEM_PROMPT)
+        self.assertEqual(create.call_args.kwargs["tools"], [])
+        context = json.loads(graph.ainvoke.call_args.args[0]["messages"][0]["content"])
+        self.assertEqual(context["conversation_mode"], "Cooperative Task")
+        self.assertEqual(context["original_prompt"], self.payload["prompt"])
+        self.assertEqual(context["messages"], [
+            {"message_number": number, **message}
+            for number, message in enumerate(self.payload["messages"], start=1)
+        ])
+        self.assertNotIn("observer-test-key", response.text)
+
     def test_request_keys_are_excluded_from_serialization_and_repr(self):
         request = server.AnalysisRequest(**self.payload)
         self.assertNotIn("model_a_api_key", request.model_dump())
@@ -96,16 +121,22 @@ class AnalysisTests(unittest.TestCase):
         self.assertIn("ethical certification", prompt)
 
     def test_real_langchain_agent_runs_with_an_offline_model(self):
-        fake_model = FakeListChatModel(responses=["An offline observation."])
-        with patch("agents.init_chat_model", return_value=fake_model):
-            response = self.client.post("/api/analyze", json=self.payload)
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["text"], "An offline observation.")
+        for mode in ("observer", "judge"):
+            with self.subTest(mode=mode):
+                fake_model = FakeListChatModel(responses=["An offline report."])
+                with patch("agents.init_chat_model", return_value=fake_model):
+                    response = self.client.post("/api/analyze", json={
+                        **self.payload, "analysis_mode": mode,
+                    })
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["text"], "An offline report.")
+                self.assertEqual(response.json()["analysis_mode"], mode)
 
     def test_invalid_analysis_inputs_are_rejected_without_echoing_keys(self):
         for changes in (
             {"messages": []}, {"prompt": ""}, {"model_a_api_key": "   "},
             {"model_a_model": "unsupported:model"},
+            {"analysis_mode": "Debate"}, {"analysis_mode": None},
             {"messages": [{"name": "Human", "role": "Moderator"}]},
         ):
             with self.subTest(changes=changes), patch("server.ObserverAgent") as observer:
