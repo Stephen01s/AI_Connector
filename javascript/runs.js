@@ -461,7 +461,8 @@ async function selectRun(chat) {
     });
 
     // Update conversation title
-    detailTitle.textContent = chat.title || 'Untitled run';
+    detailTitle.textContent =
+        chat.prompt || chat.title || 'Untitled run';
     updateDetailMetadata(chat);
 
     // Add the background only for selected conversations

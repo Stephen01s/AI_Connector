@@ -2744,3 +2744,26 @@ body .nav-links {
         flex-direction: column;
     }
 }
+
+/* Limit run preview titles to three lines */
+.community-card h2,
+.run-list-card strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+/* Display the full prompt when a run is opened */
+#community-detail-title,
+#run-detail-title {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}

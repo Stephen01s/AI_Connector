@@ -25,16 +25,47 @@ function formatMessageTime(time) {
 
 function renderMessages(target) {
     if (!target) return;
+
+    const modelNames = new Map();
+
     target.replaceChildren(...messages.map(([name, role, text, time]) => {
         const message = document.createElement('article');
         message.className = 'run-message';
+
+        const sender = String(name || '').trim();
+        const senderRole = String(role || '').trim();
+
+        const isHuman =
+            /^(human|user|moderator)$/i.test(sender) ||
+            /^(human|user|moderator)$/i.test(senderRole);
+
+        if (isHuman) {
+            // Human moderator: Emerald green
+            message.classList.add('message-human');
+        } else {
+            const modelKey = sender || senderRole || 'assistant';
+
+            if (!modelNames.has(modelKey)) {
+                modelNames.set(modelKey, modelNames.size);
+            }
+
+            // Model A: Midnight blue
+            // Model B: Muted purple
+            if (modelNames.get(modelKey) % 2 === 1) {
+                message.classList.add('message-model-b');
+            }
+        }
+
         const byline = document.createElement('div');
         byline.className = 'run-message-byline';
         byline.textContent = role ? name + ' · ' + role : name;
+
         const content = document.createElement('p');
         content.textContent = text;
+
         const timestamp = document.createElement('time');
         timestamp.textContent = formatMessageTime(time);
+
         message.append(byline, content, timestamp);
         return message;
     }));
