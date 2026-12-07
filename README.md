@@ -200,7 +200,14 @@ There are two independent report modes:
   weighs the four criteria equally, credits the original source of ideas, and
   accounts for each participant's opportunities to respond. A final rebuttal
   earns no automatic win, and an earlier speaker is not penalized for lacking
-  a later turn to answer it. The server shuffles a separate participant review
+  a later turn to answer it. A Concessions and Claim Checks section distinguishes
+  minor concessions from withdrawing the central claim and checks decisive
+  alleged admissions or contradictions against exact quotes and message numbers.
+  An opponent's description is not treated as the other speaker's admission.
+  When definitions are disputed, the judge must explain its comparison standard
+  instead of treating one participant's definition as established fact. Subjective
+  or ambiguous interpretations should lower its confidence.
+  The server shuffles a separate participant review
   roster while preserving the transcript's chronology and message numbers.
   For an exact tie, the first tied eligible participant in that shuffled roster
   wins by an explicitly disclosed random tie-break, without claiming superior

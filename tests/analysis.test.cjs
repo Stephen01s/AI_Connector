@@ -218,6 +218,7 @@ test('save failure retains the generated report in the modal', async () => {
 test('the judge uses Model A and renders a serious verdict without changing conversation mode', async () => {
     const app = analysisBrowser();
     app.controls.text = 'Argument assessment: A and B disagree.\nJudging criteria: Evidence and reasoning.\n' +
+        'Concessions and claim checks: B concedes a minor point in message 2, then defends the central claim.\n' +
         'Side-by-side evaluation: A answers B in message 2.\nVerdict: A wins on reasoning.\n' +
         'Evidence and limitations: Message 2, moderate confidence.';
     await app.open({mode: 'Brainstorm'});
@@ -232,6 +233,8 @@ test('the judge uses Model A and renders a serious verdict without changing conv
     assert.equal(payload.model_a_model, 'openai:gpt-4o');
     assert.equal(app.get('analysis-result').querySelector('.analysis-verdict').querySelector('p').textContent,
         'A wins on reasoning.');
+    assert.equal(app.get('analysis-result').querySelector('.analysis-claim-checks').querySelector('p').textContent,
+        'B concedes a minor point in message 2, then defends the central claim.');
     assert.ok(app.get('analysis-result').textContent.includes('Argument judge'));
     assert.equal(app.saved[0].analysis_mode, 'judge');
     assert.equal(app.saved[0].reports.judge.text, app.controls.text);
