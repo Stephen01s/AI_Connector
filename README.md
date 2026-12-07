@@ -126,6 +126,44 @@ Never hard-code real keys in source files or commit .env. The optional local
 .env remains supported for direct Python-agent development, but website runs
 require keys supplied through the dialog rather than using a shared server key.
 
+## LangSmith tracing (optional)
+
+The Python backend supports LangSmith's native LangChain tracing. Install the
+requirements as above. Register an existing agent in LangSmith with the ID
+`ai-connector`, then create a tracing API key for its workspace.
+
+The local `.env` file has these placeholders; `.env.example` provides a shareable
+template for other installations:
+
+```dotenv
+LANGSMITH_TRACING=false
+LANGSMITH_API_KEY=
+LANGSMITH_AGENT_ID=ai-connector
+LANGSMITH_AGENT_ENVIRONMENT=local
+```
+
+Enter your LangSmith key after `LANGSMITH_API_KEY=`, change
+`LANGSMITH_TRACING` to `true`, and restart the Python server. Match the agent ID
+to the one registered in LangSmith. If needed, set `LANGSMITH_WORKSPACE_ID` for
+a key covering multiple workspaces or `LANGSMITH_ENDPOINT` for your region;
+the example file includes commented placeholders. Use the agent ID/environment
+settings without also setting the legacy `LANGSMITH_PROJECT` destination.
+See the [LangSmith agent tracing setup](https://docs.langchain.com/langsmith/log-traces-to-agent).
+
+The frontend currently calls the hosted Render backend, even when the page is
+opened locally. For that setup, add the four variables in the Render Python
+service's Environment settings, set `LANGSMITH_AGENT_ENVIRONMENT=production`,
+enable tracing, and redeploy. A local `.env` configures only a Python process
+running on your computer; it is ignored by Git and is not deployed to Render.
+
+After enabling tracing, run a short conversation and open the matching agent
+and environment in LangSmith to inspect the model calls, including observer or
+judge requests when generated. Tracing sends prompts (including custom
+instructions) and responses to LangSmith. The LangSmith key belongs only on the
+backend and is separate from the provider keys entered on the website.
+See [LangSmith's data masking options](https://docs.langchain.com/langsmith/mask-inputs-outputs)
+if you want to hide or redact the recorded text. Tracing is disabled by default.
+
 ## Third-agent conversation analysis
 
 After a round finishes, click Analyze conversation beneath the human-message

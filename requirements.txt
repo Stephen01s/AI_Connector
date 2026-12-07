@@ -5,4 +5,5 @@ langchain-google-genai
 langchain-openai
 langchain-anthropic
 langgraph
+langsmith>=0.14.9
 python-dotenv
