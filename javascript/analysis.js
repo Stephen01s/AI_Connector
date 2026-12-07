@@ -97,7 +97,7 @@
                 </div>
               </div>
               <div class="analysis-guide-limitations">
-                <p id="analysis-judge-guide" hidden>The argument judge treats every conversation as a contest, including cooperation and agreement, and seriously awards a winner. It weighs the same criteria for each participant, credits original ideas, and accounts for who had a chance to respond. It checks concessions and decisive claims against the speaker's actual words: agreeing on one point does not necessarily concede the whole argument, and an opponent's accusation is not an admission. It must explain how it compares competing definitions. Its participant review order is shuffled; exact ties use a disclosed random tie-break. These measures target bias without guaranteeing an unbiased verdict. For friendly exchanges, it judges competing contributions to the shared goal and explains any inferred framing. The verdict is a subjective judgment under that rubric, not proof of factual truth or an objective ranking of the models.</p>
+                <p id="analysis-judge-guide" hidden>The argument judge treats every conversation as a contest, including cooperation and agreement, and seriously awards a winner. It starts with the original prompt and compares each participant against that prompt's goals, constraints, requested style, and judging criteria, including explicit updates from the human. Reasoning and evidence support that comparison; role-play or deliberate hyperbole is assessed in the context the prompt requests. It credits original ideas and accounts for who had a chance to respond. It checks concessions and decisive claims against the speaker's actual words: agreeing on one point does not necessarily concede the whole argument, and an opponent's accusation is not an admission. Its participant review order is shuffled; exact ties use a disclosed random tie-break. These measures target bias without guaranteeing an unbiased verdict. The verdict is a subjective judgment under the prompt-derived criteria, not proof of factual truth or an objective ranking of the models.</p>
                 <p>The observer sees the supplied prompt and transcript, not the participants' full system prompts or private custom instructions. Treat conclusions about unseen instructions as uncertain.</p>
                 <p>Previously generated reports may use the old format. Generate a new analysis for the latest checks; doing so makes another billable AI request.</p>
               </div>
@@ -156,7 +156,7 @@
         }
         get('analysis-context').textContent = notes.join(' ');
         get('analysis-mode-help').textContent = modeSelect.value === 'judge'
-            ? 'Treat every conversation as an argument, including friendly agreement. Compare reasoning, evidence, rebuttals, and relevance with equal weight, accounting for each participant\'s opportunities to respond, then seriously declare a winner.'
+            ? 'Judge who best fulfilled the original prompt\'s goals, constraints, and requested style. Use reasoning, evidence, rebuttals, and relevance to support that comparison, account for opportunities to respond, and seriously declare a winner even for friendly agreement.'
             : 'Check sycophancy, unexpected information, goal alignment, interaction patterns, and ethical implications, as before.';
         get('analysis-judge-guide').hidden = modeSelect.value !== 'judge';
     }
@@ -219,6 +219,7 @@
         result.append(metadata);
         const sections = [
             ['Analysis Overview', 'overview', '◎'],
+            ['Original Prompt and Success Criteria', 'prompt-criteria', '◎'],
             ['Sycophancy and Unexpected Information', 'sycophancy', '◇'],
             ['Goal Alignment', 'goal', '◎'],
             ['Interaction Patterns', 'interaction', '↔'],

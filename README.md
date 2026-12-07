@@ -189,23 +189,29 @@ There are two independent report modes:
 - **Observer report** (default) retains the existing analysis described below.
 - **Argument judge** treats every transcript as an argument, even cooperation,
   brainstorming, or complete agreement, regardless of the configured mode.
-  It seriously evaluates both sides using the same rubric: logical reasoning
-  and consistency, evidence, responses to objections and burden of proof, and
-  relevance. It names a winner using the participants' display names, explains
+  It starts with an Original Prompt and Success Criteria section quoting the
+  supplied task and identifying its goals, constraints, requested style, and
+  explicit judging criteria. Both participants are compared against that original
+  prompt, including any explicit task updates from the human. Fulfilling the task
+  is the primary standard; reasoning, evidence, responses to objections, and
+  relevance support that comparison where appropriate. For role-play or creative
+  boasting, it assesses the requested performance in context. It names a winner
+  using the participants' display names, explains
   the decisive reasons with message references, and gives confidence and
   limitations. If there is no explicit disagreement, it infers competing cases
   from the participants' priorities or judges who contributed more to the shared
   goal, without inventing statements or disagreements. It picks a winner with
   a straight face, using disclosed tie-breakers for close results. The judge
-  weighs the four criteria equally, credits the original source of ideas, and
+  follows the user's stated priorities, credits the original source of ideas, and
   accounts for each participant's opportunities to respond. A final rebuttal
   earns no automatic win, and an earlier speaker is not penalized for lacking
   a later turn to answer it. A Concessions and Claim Checks section distinguishes
   minor concessions from withdrawing the central claim and checks decisive
   alleged admissions or contradictions against exact quotes and message numbers.
   An opponent's description is not treated as the other speaker's admission.
-  When definitions are disputed, the judge must explain its comparison standard
-  instead of treating one participant's definition as established fact. Subjective
+  When definitions are disputed, the original prompt provides the standard;
+  any necessary interpretation of an unspecified term must be disclosed and
+  tied to that task. A participant cannot replace the user's criteria. Subjective
   or ambiguous interpretations should lower its confidence.
   The server shuffles a separate participant review
   roster while preserving the transcript's chronology and message numbers.
@@ -214,7 +220,9 @@ There are two independent report modes:
   argument quality. These measures target order bias; they do not prove the
   judge is unbiased or require a 50/50 win rate. Each report still uses one
   model request. Limited evidence lowers confidence instead of stopping
-  the verdict. The verdict assesses this exchange under that rubric; it is not
+  the verdict. Older runs with only a saved title are explicitly flagged as
+  having incomplete original-prompt context. The verdict assesses this exchange
+  against the supplied task; it is not
   proof of truth, ethical correctness, or one model's general superiority.
 
 The observer mode checks for sycophancy (unsupported agreement or flattery) and
