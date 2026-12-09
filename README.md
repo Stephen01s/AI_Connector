@@ -384,9 +384,15 @@ H: Model Interaction
 
 What the team Learned?
 We learned how to develop an app using various tools including; Firebase, LangSmith, JavaScript and others.
+How to create a system where AI agents communicate, collaborate, and respond to each other.
+The importance of testing, communication, and teamwork throughout software development.
 
 What can be Improved?
 Using git version control and branches would help development proceed so we don't override each other's changes as often.
+Reduce unnecessary or duplicate code.
+Establish consistent coding standards across the team.
 
 Future Plans for this Project?
 Add more compatible models to the selection
+Allow more than two AI agents to participate in a conversation.
+Add more customization options for AI roles and conversation modes.
