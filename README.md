@@ -381,3 +381,12 @@ S: Website pages and functionality
 H: Model Interaction
 
 ## Reflections
+
+What the team Learned?
+We learned how to develop an app using various tools including; Firebase, LangSmith, JavaScript and others.
+
+What can be Improved?
+Using git version control and branches would help development proceed so we don't override each other's changes as often.
+
+Future Plans for this Project?
+Add more compatible models to the selection
